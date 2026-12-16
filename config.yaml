@@ -1,0 +1,66 @@
+# monaco-interest — Monaco "interesting race" scorer
+#
+# Composite score = 100 * sum(weight_i * normalized_subscore_i), sub-scores in [0, 1].
+# Weights sum to 1.0.
+
+score:
+  weights:
+    clean_overtakes_per_lap: 0.40    # clean overtakes per lap, normalized across scored races
+    top10_inversion_ratio: 0.35      # top-10 grid-vs-finish inversions / 45 (max inversions for 10 cars)
+    top10_shuffle: 0.15              # top-10 grid-vs-finish shuffle (mean abs position change, normalized)
+    late_race_top5_changes: 0.10     # position changes within top-5 during the final 10 laps
+
+exclusions:
+  safety_car_laps: true              # exclude SC laps from overtake counting (TI safety_cars / TrackStatus 4/32/33)
+  virtual_safety_car_laps: true      # exclude VSC laps (TI virtual_safety_cars)
+  pit_laps: true                     # exclude laps where the car pits (PitInTime/PitOutTime)
+  formation_lap: true                # lap 1 is never counted
+  retired_transitions: true          # ignore position deltas where either position is NaN (retired / stub laps)
+
+final_order:
+  penalties_in_final_order: true     # use official results.Position (penalties applied), not last timed lap
+  sc_changes_in_top10_delta: true    # SC/VSC-created order changes count in the top-10 grid-vs-finish delta
+
+results_only:
+  flag_pre_2003: true                # 1950-1981 races have no lap-level data; flag results-only in output
+  fastf1_from_year: 2003             # first year with Fast-F1 timing-archive data
+  tracinginsights_lap_from_year: 1982  # first year with TI lap_times per-lap positions
+
+data:
+  tracinginsights_dir: data/tracinginsights
+  f1db_dir: data/f1db
+  availability: data/availability.csv
+
+# F1 technical-regulation eras for era-level ranking (eras.py). Boundaries are
+# editorial judgment calls on engine/chassis regulations — adjust freely; eras
+# must not overlap and should cover every year present in data/metrics.json.
+eras:
+  min_full_races: 3             # eras with fewer full-data races are flagged THIN, not ranked in B
+  definitions:
+    - name: "Early F1 (2.5L NA / 1.5L SC)"
+      from: 1950
+      to: 1960
+    - name: "1.5-litre formula"
+      from: 1961
+      to: 1965
+    - name: "3-litre NA era"
+      from: 1966
+      to: 1976
+    - name: "Turbo era (ground effect + turbo)"
+      from: 1977
+      to: 1987
+    - name: "Semi-auto & TC/ABS era"
+      from: 1988
+      to: 1993
+    - name: "Modern aero era (V8/V10, no TC)"
+      from: 1994
+      to: 2005
+    - name: "2.4L V8 era"
+      from: 2006
+      to: 2013
+    - name: "V6 turbo-hybrid era"
+      from: 2014
+      to: 2025
+    - name: "New regulations"
+      from: 2026
+      to: 2026
