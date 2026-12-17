@@ -1,8 +1,8 @@
-# Downloaded datasets + generated artifacts — regenerate per README "Reproducing the data".
+# Downloaded datasets — regenerate per README "Reproducing the data".
 # data/availability.csv (the 72-race index) is the one committed data file.
+# reports/ (generated charts + validation) IS committed.
 data/*
 !data/availability.csv
-reports/
 
 # Python
 .venv*/

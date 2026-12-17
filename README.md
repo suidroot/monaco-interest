@@ -1,6 +1,6 @@
 # monaco-interest
 
-A scorer for "interesting" Monaco Grands Prix. For each Monaco race 1950–2026 it computes a composite 0–100 score from how much the race deviated from a boring grid-reflecting run: clean on-track overtakes per lap (40%), top-10 grid-vs-finish inversion ratio (35%), top-10 shuffle (15%), and late-race top-5 position changes in the final 10 laps (10%). Weights and exclusion toggles (SC/VSC laps, pit laps, formation lap, penalties in final order, pre-2003 results-only flagging) live in `config.yaml`. `eras.py` rolls the 72 races up into nine technical-regulation eras (definitions in `config.yaml`) and ranks them two ways: order change per race (comparable across all eras, back to 1950) and mean interest score (full-data eras only; thin eras flagged, never ranked against scored ones).
+A scorer for "interesting" Monaco Grands Prix. For each Monaco race 1950–2026 it computes a composite 0–100 score from how much the race deviated from a boring grid-reflecting run: clean on-track overtakes per lap (40%), top-10 grid-vs-finish inversion ratio (35%), top-10 shuffle (15%), and late-race top-5 position changes in the final 10 laps (10%). Weights and exclusion toggles (SC/VSC laps, pit laps, formation lap, penalties in final order, pre-2003 results-only flagging) live in `config.yaml`. `eras.py` rolls the 72 races up into nine technical-regulation eras (definitions in `config.yaml`) and ranks them two ways: order change per race (comparable across all eras, back to 1950) and mean interest score (full-data eras only; thin eras flagged, never ranked against scored ones). See [ERA_ANALYSIS.md](ERA_ANALYSIS.md) for the full results write-up.
 
 The scorer runs in three data tiers: 2018–2019 and 2021–2026 use Fast-F1 lap parquets (per-lap positions from the official timing archive — F1 TV auth required since Oct 2026; 2020 was cancelled), 1982–2017 use TracingInsights RaceData `lap_times` (per-lap `position` column, sparse in places pre-2003 — a per-race coverage report is surfaced), and 1950–1981 are results-only (grid vs finish + DNF status, flagged as such). `data/availability.csv` maps every race to its tier.
 
@@ -26,7 +26,7 @@ Per-race detail: headline (score + component breakdown + full-data/results-only 
 
 ## Reproducing the data
 
-The downloaded datasets are **not** in this repo (size + licensing — see Data sources below); `data/availability.csv`, the 72-race index, is the one committed data file. To rebuild everything else:
+The downloaded datasets are **not** in this repo (size + licensing — see Data sources below); `data/availability.csv`, the 72-race index, is the one committed data file. Generated reports (overtake-timeline charts, per-season HTML, validation write-up) **are** committed under `reports/`. To rebuild everything else:
 
 1. **TracingInsights RaceData** (1982–2026 lap positions, SC/VSC windows): download the HuggingFace dataset `tracinginsights/RaceData` (19 CSV tables) into `data/tracinginsights/`.
 2. **F1DB** (1950–1981 results, laps-run authority): CSV dump from a [f1db/f1db](https://github.com/f1db/f1db) release (CC-BY 4.0) into `data/f1db/`.
@@ -45,6 +45,8 @@ Results data for 2003–2026 was cross-verified against Wikipedia race reports f
 
 ## Layout
 
+- `ERA_ANALYSIS.md` — regulation-era ranking results write-up (which era had the most interesting races)
+- `reports/` — generated output, committed: per-race overtake-timeline PNGs, per-season HTML, `validation.md`
 - `config.yaml` — weights, exclusion toggles, and the `eras:` regulation-era definitions
 - `data/availability.csv` — per-race data availability (year, round, has_results, has_lap_positions, source, notes); the only data file committed to the repo
 - `features.py` — feature extraction (per-race interest metrics, importable; rule docstring at top). Position-coverage guard: fastf1 lap years fall back to the TracingInsights tier when starters' positions are <85% complete per lap (DNS cars — `Laps == 0` — are excluded from the denominator, so non-starts never trigger a false "degraded" verdict)
